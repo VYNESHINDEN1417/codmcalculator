@@ -290,7 +290,7 @@ body,
 }
 
 
-/* Lightweight orange embers drifting in from the left edge. */
+/* Organic ember updraft: irregular paths, rising as they drift right. */
 .ember-field {
   position: fixed;
   inset: 0;
@@ -302,30 +302,42 @@ body,
 
 .ember-particle {
   position: absolute;
-  left: -12px;
+  left: -10px;
   display: block;
   border-radius: 9999px;
-  background: radial-gradient(circle, #fff1c2 0%, #ffb347 28%, #ff7300 62%, rgb(255 115 0 / 0%) 100%);
-  box-shadow: 0 0 5px 1px rgb(255 115 0 / 48%), 0 0 12px rgb(255 115 0 / 24%);
+  background: radial-gradient(circle, #fff4d5 0%, #ffc16b 22%, #ff8a24 52%, #ff5a00 72%, rgb(255 90 0 / 0%) 100%);
+  box-shadow: 0 0 4px 1px rgb(255 145 45 / 55%), 0 0 11px rgb(255 100 0 / 30%);
   will-change: transform, opacity;
-  animation-name: ember-drift;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
+  animation: ember-updraft linear infinite;
 }
 
-@keyframes ember-drift {
+@keyframes ember-updraft {
   0% {
-    transform: translate3d(-8px, 0, 0) scale(0.55);
+    transform: translate3d(-12px, 0, 0) scale(0.45);
     opacity: 0;
   }
-  12% {
-    opacity: 0.78;
+  9% {
+    transform: translate3d(calc(12vw + var(--wobble-x1)), calc(var(--rise-y) * 0.08 + var(--wobble-y1)), 0) scale(var(--ember-scale));
+    opacity: 0.8;
   }
-  72% {
-    opacity: 0.42;
+  24% {
+    transform: translate3d(calc(27vw + var(--wobble-x2)), calc(var(--rise-y) * 0.23 + var(--wobble-y2)), 0) scale(0.72);
+    opacity: 0.62;
+  }
+  41% {
+    transform: translate3d(calc(43vw + var(--wobble-x3)), calc(var(--rise-y) * 0.43 + var(--wobble-y3)), 0) scale(0.9);
+    opacity: 0.86;
+  }
+  59% {
+    transform: translate3d(calc(62vw + var(--wobble-x4)), calc(var(--rise-y) * 0.65 - var(--wobble-y1)), 0) scale(0.62);
+    opacity: 0.52;
+  }
+  78% {
+    transform: translate3d(calc(82vw - var(--wobble-x2)), calc(var(--rise-y) * 0.84 + var(--wobble-y2)), 0) scale(0.78);
+    opacity: 0.38;
   }
   100% {
-    transform: translate3d(calc(100vw + 30px), var(--ember-rise), 0) scale(0.9);
+    transform: translate3d(calc(100vw + 24px), var(--rise-y), 0) scale(0.25);
     opacity: 0;
   }
 }
@@ -333,6 +345,6 @@ body,
 @media (prefers-reduced-motion: reduce) {
   .ember-particle {
     animation: none;
-    opacity: 0.16;
+    opacity: 0.12;
   }
 }
