@@ -20,9 +20,9 @@ import { trackCalculatorEvent } from "@/lib/analytics";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Weapon Event — Countdown & Sigil Calculator" },
+      { title: "Weapon Event Countdown & Sigil Calculator" },
       { name: "description", content: "Featured weapons, live Philippine time, event countdown and sigil calculator." },
-      { property: "og:title", content: "Weapon Event — Countdown & Sigil Calculator" },
+      { property: "og:title", content: "Weapon Event Countdown & Sigil Calculator" },
       { property: "og:description", content: "Featured weapons, live Philippine time, event countdown and sigil calculator." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
