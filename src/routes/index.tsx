@@ -48,6 +48,30 @@ function useNow() {
   return now;
 }
 
+function EmberField() {
+  const particles = Array.from({ length: 26 }, (_, i) => {
+    const size = 2 + ((i * 7) % 5);
+    return (
+      <span
+        key={i}
+        className="ember-particle"
+        aria-hidden="true"
+        style={{
+          top: `${(i * 37 + 9) % 100}%`,
+          width: `${size}px`,
+          height: `${size}px`,
+          opacity: 0.28 + ((i * 13) % 55) / 100,
+          animationDelay: `-${(i * 1.73) % 13}s`,
+          animationDuration: `${11 + ((i * 5) % 10)}s`,
+          "--ember-rise": `${-12 - ((i * 19) % 72)}px`,
+        } as CSSProperties}
+      />
+    );
+  });
+
+  return <div className="ember-field" aria-hidden="true">{particles}</div>;
+}
+
 function PhClock() {
   const now = useNow();
   const { date } = now ? formatManila(new Date(now)) : { date: "—" };
@@ -217,7 +241,7 @@ export function Index() {
   const w = WEAPONS[sel];
   if (!w) return null;
   return (
-    <div className="fixed inset-0 flex justify-center overflow-hidden"><main className="relative flex w-[390px] max-w-none flex-col overflow-hidden px-4 py-4" style={{ height: `${100 / uiScale}dvh`, transform: `scale(${uiScale})`, transformOrigin: "top center" }}>
+    <div className="fixed inset-0 flex justify-center overflow-hidden"><EmberField /><main className="relative z-10 flex w-[390px] max-w-none flex-col overflow-hidden px-4 py-4" style={{ height: `${100 / uiScale}dvh`, transform: `scale(${uiScale})`, transformOrigin: "top center" }}>
       <header className="flex flex-col items-center gap-3">
         <PhClock />
         <Countdown />
