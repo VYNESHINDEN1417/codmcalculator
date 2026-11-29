@@ -10,18 +10,13 @@ export const WELCOME_WAIT_SECONDS = 2;
 
 export function Welcome() {
   const isAnalyticsPage = typeof window !== "undefined" && window.location.pathname === "/analytics";
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [remaining, setRemaining] = useState(WELCOME_WAIT_SECONDS);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
   const [playError, setPlayError] = useState(false);
   const [muted, setMuted] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
-
-  useEffect(() => {
-    if (isAnalyticsPage) return;
-    setOpen(true);
-  }, [isAnalyticsPage]);
 
   useEffect(() => {
     setRemaining(WELCOME_WAIT_SECONDS);
@@ -73,9 +68,9 @@ export function Welcome() {
       </Button>}
       <DialogPrimitive.Root open={open}>
         <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-background/70 backdrop-blur-md" />
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-background/70 backdrop-blur-md data-[state=closed]:animate-[welcome-fade-out_350ms_ease_forwards]" />
           <DialogPrimitive.Content
-            className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-background p-6 text-center font-mono sm:p-8"
+            className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-background p-6 text-center font-mono sm:p-8 data-[state=closed]:animate-[welcome-fade-out_350ms_ease_forwards]"
             onEscapeKeyDown={(event) => event.preventDefault()}
             onPointerDownOutside={(event) => event.preventDefault()}
             onInteractOutside={(event) => event.preventDefault()}
