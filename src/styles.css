@@ -288,3 +288,69 @@ body,
     box-shadow: 0 0 9px rgb(255 115 0 / 45%);
   }
 }
+
+
+/* Decorative embers are isolated behind the unchanged page layout. */
+main:has(> .fire-dust-layer) {
+  isolation: isolate;
+}
+
+.fire-dust-layer {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fire-dust-glow {
+  position: absolute;
+  left: -24%;
+  bottom: -24%;
+  width: 78%;
+  height: 60%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(255 92 0 / 20%) 0%, rgb(255 115 0 / 8%) 42%, transparent 74%);
+  filter: blur(26px);
+}
+
+.fire-dust-particle {
+  position: absolute;
+  display: block;
+  border-radius: 999px;
+  background: radial-gradient(circle, #fff4d2 0%, #ffc05a 30%, #ff790c 68%, transparent 100%);
+  box-shadow: 0 0 4px 1px rgb(255 133 24 / 65%), 0 0 9px 2px rgb(255 76 0 / 28%);
+  offset-anchor: center;
+  offset-rotate: 0deg;
+  offset-distance: 0%;
+  will-change: offset-distance, opacity, transform;
+  animation-name: ember-float;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes ember-float {
+  0% {
+    offset-distance: 0%;
+    transform: scale(.45);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  78% {
+    opacity: .78;
+  }
+  100% {
+    offset-distance: 100%;
+    transform: scale(.22);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fire-dust-particle {
+    animation: none;
+    opacity: .35;
+  }
+}
