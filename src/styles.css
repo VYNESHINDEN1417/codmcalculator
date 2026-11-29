@@ -288,3 +288,51 @@ body,
     box-shadow: 0 0 9px rgb(255 115 0 / 45%);
   }
 }
+
+
+/* Lightweight orange embers drifting in from the left edge. */
+.ember-field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.ember-particle {
+  position: absolute;
+  left: -12px;
+  display: block;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff1c2 0%, #ffb347 28%, #ff7300 62%, rgb(255 115 0 / 0%) 100%);
+  box-shadow: 0 0 5px 1px rgb(255 115 0 / 48%), 0 0 12px rgb(255 115 0 / 24%);
+  will-change: transform, opacity;
+  animation-name: ember-drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes ember-drift {
+  0% {
+    transform: translate3d(-8px, 0, 0) scale(0.55);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.78;
+  }
+  72% {
+    opacity: 0.42;
+  }
+  100% {
+    transform: translate3d(calc(100vw + 30px), var(--ember-rise), 0) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ember-particle {
+    animation: none;
+    opacity: 0.16;
+  }
+}
