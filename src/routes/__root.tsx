@@ -121,6 +121,19 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   useEffect(() => {
+    // Keep the browser tab/history title synchronized after client hydration.
+    const pageTitle = "Weapon Event Countdown & Sigil Calculator";
+    document.title = pageTitle;
+
+    const titleMeta = document.querySelector('meta[property="og:title"]');
+    titleMeta?.setAttribute("content", pageTitle);
+
+    const descriptionMeta = document.querySelector('meta[name="description"]');
+    descriptionMeta?.setAttribute(
+      "content",
+      "CODM Mythic Sigil calculator and Philippine event countdown.",
+    );
+
     trackCalculatorVisit();
   }, []);
 
