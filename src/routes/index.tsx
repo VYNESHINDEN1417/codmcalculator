@@ -49,21 +49,35 @@ function useNow() {
 }
 
 function EmberField() {
-  const particles = Array.from({ length: 26 }, (_, i) => {
-    const size = 2 + ((i * 7) % 5);
+  const random = (seed: number) => {
+    const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return value - Math.floor(value);
+  };
+
+  const particles = Array.from({ length: 34 }, (_, i) => {
+    const size = 1.5 + random(i + 2) * 4;
+    const wobble = (seed: number, amount: number) => `${(random(seed) - 0.5) * amount}px`;
     return (
       <span
         key={i}
         className="ember-particle"
         aria-hidden="true"
         style={{
-          top: `${(i * 37 + 9) % 100}%`,
+          top: `${8 + random(i + 41) * 88}%`,
           width: `${size}px`,
           height: `${size}px`,
-          opacity: 0.28 + ((i * 13) % 55) / 100,
-          animationDelay: `-${(i * 1.73) % 13}s`,
-          animationDuration: `${11 + ((i * 5) % 10)}s`,
-          "--ember-rise": `${-12 - ((i * 19) % 72)}px`,
+          animationDelay: `-${random(i + 83) * 18}s`,
+          animationDuration: `${8 + random(i + 127) * 10}s`,
+          "--rise-y": `${-(42 + random(i + 173) * 48)}vh`,
+          "--wobble-x1": wobble(i + 211, 110),
+          "--wobble-x2": wobble(i + 251, 150),
+          "--wobble-x3": wobble(i + 293, 120),
+          "--wobble-x4": wobble(i + 337, 100),
+          "--wobble-y1": wobble(i + 379, 44),
+          "--wobble-y2": wobble(i + 421, 56),
+          "--wobble-y3": wobble(i + 463, 48),
+          "--wobble-y4": wobble(i + 509, 36),
+          "--ember-scale": `${0.55 + random(i + 557) * 0.8}`,
         } as CSSProperties}
       />
     );
