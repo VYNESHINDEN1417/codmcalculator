@@ -38,21 +38,38 @@ const WEAPONS = [
   { name: "ISO HEMLOCK CORE OF THUNDER", img: gun3 },
 ];
 
-const FIRE_DUST = Array.from({ length: 112 }, (_, i) => {
+const FIRE_DUST = Array.from({ length: 124 }, (_, i) => {
   const random = (seed: number) => {
     const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
     return value - Math.floor(value);
   };
+  const fromLeft = i < 78;
+  // Spawn along the entire left edge and entire bottom edge, with extra
+  // particles weighted toward the lower-left rather than confined there.
+  const left = fromLeft
+    ? -1 + random(i + 1) * 5
+    : Math.pow(random(i + 211), 1.65) * 102;
+  const bottom = fromLeft
+    ? Math.pow(random(i + 421), 1.45) * 102
+    : -1 + random(i + 631) * 5;
+  const driftX = 110 + random(i + 841) * 280;
+  const driftY = 150 + random(i + 1051) * 360;
   return {
-    left: random(i + 1) * 52,
-    bottom: random(i + 211) * 48,
-    size: 1.2 + random(i + 421) * 2.8,
-    duration: 4.8 + random(i + 631) * 5.8,
-    delay: random(i + 841) * -10,
-    driftX: 90 + random(i + 1051) * 190,
-    driftY: 170 + random(i + 1261) * 300,
-    sway: 12 + random(i + 1471) * 38,
-    opacity: 0.35 + random(i + 1681) * 0.65,
+    left,
+    bottom,
+    size: 1.1 + random(i + 1261) * 2.7,
+    duration: 5.5 + random(i + 1471) * 7,
+    delay: random(i + 1681) * -12,
+    driftX,
+    driftY,
+    // Independent, gently curving waypoints keep each ember's path organic.
+    x1: driftX * 0.2 + (random(i + 1891) - 0.5) * 54,
+    x2: driftX * 0.48 + (random(i + 2101) - 0.5) * 88,
+    x3: driftX * 0.76 + (random(i + 2311) - 0.5) * 76,
+    y1: driftY * 0.22,
+    y2: driftY * 0.5,
+    y3: driftY * 0.77,
+    opacity: 0.32 + random(i + 2521) * 0.68,
   };
 });
 
@@ -74,7 +91,12 @@ function FireDust() {
             animationDelay: `${particle.delay}s`,
             "--drift-x": `${particle.driftX}px`,
             "--drift-y": `-${particle.driftY}px`,
-            "--sway": `${particle.sway}px`,
+            "--x1": `${particle.x1}px`,
+            "--x2": `${particle.x2}px`,
+            "--x3": `${particle.x3}px`,
+            "--y1": `-${particle.y1}px`,
+            "--y2": `-${particle.y2}px`,
+            "--y3": `-${particle.y3}px`,
           } as CSSProperties}
         />
       ))}
