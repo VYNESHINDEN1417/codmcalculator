@@ -354,3 +354,9 @@ main:has(> .fire-dust-layer) {
     opacity: .35;
   }
 }
+
+
+@keyframes welcome-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
