@@ -262,7 +262,7 @@ function SigilCalc({ onWarningChange }: { onWarningChange: (visible: boolean) =>
       {error && <p className="mt-4 font-mono text-sm text-destructive">{error}</p>}
       {res && (
         <div className="mt-3">
-          <p className={`font-mono text-xl font-bold sm:text-2xl ${res.status === "NOT ON TRACK" ? "text-destructive" : "text-live"}`}>
+          <p className={`font-mono font-bold ${res.status === "NOT ON TRACK" ? "whitespace-nowrap text-[10px] leading-tight tracking-tight sm:text-xs text-destructive" : "text-xl sm:text-2xl text-live"}`}>
             {res.status === "MYTHIC UNLOCKED"
               ? "MYTHIC UNLOCKED"
               : res.status === "NOT ON TRACK"
