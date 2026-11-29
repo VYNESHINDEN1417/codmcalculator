@@ -38,6 +38,50 @@ const WEAPONS = [
   { name: "ISO HEMLOCK CORE OF THUNDER", img: gun3 },
 ];
 
+const FIRE_DUST = Array.from({ length: 112 }, (_, i) => {
+  const random = (seed: number) => {
+    const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return value - Math.floor(value);
+  };
+  return {
+    left: random(i + 1) * 52,
+    bottom: random(i + 211) * 48,
+    size: 1.2 + random(i + 421) * 2.8,
+    duration: 4.8 + random(i + 631) * 5.8,
+    delay: random(i + 841) * -10,
+    driftX: 90 + random(i + 1051) * 190,
+    driftY: 170 + random(i + 1261) * 300,
+    sway: 12 + random(i + 1471) * 38,
+    opacity: 0.35 + random(i + 1681) * 0.65,
+  };
+});
+
+function FireDust() {
+  return (
+    <div className="fire-dust-layer" aria-hidden="true">
+      <div className="fire-dust-glow" />
+      {FIRE_DUST.map((particle, i) => (
+        <span
+          key={i}
+          className="fire-dust-particle"
+          style={{
+            left: `${particle.left}%`,
+            bottom: `${particle.bottom}%`,
+            width: `${particle.size}px`,
+            height: `${particle.size}px`,
+            opacity: particle.opacity,
+            animationDuration: `${particle.duration}s`,
+            animationDelay: `${particle.delay}s`,
+            "--drift-x": `${particle.driftX}px`,
+            "--drift-y": `-${particle.driftY}px`,
+            "--sway": `${particle.sway}px`,
+          } as CSSProperties}
+        />
+      ))}
+    </div>
+  );
+}
+
 function useNow() {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
@@ -218,6 +262,7 @@ export function Index() {
   if (!w) return null;
   return (
     <div className="fixed inset-0 flex justify-center overflow-hidden"><main className="relative flex w-[390px] max-w-none flex-col overflow-hidden px-4 py-4" style={{ height: `${100 / uiScale}dvh`, transform: `scale(${uiScale})`, transformOrigin: "top center" }}>
+      <FireDust />
       <header className="flex flex-col items-center gap-3">
         <PhClock />
         <Countdown />
