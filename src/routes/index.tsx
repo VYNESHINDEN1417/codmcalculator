@@ -44,31 +44,45 @@ const FIRE_DUST = Array.from({ length: 124 }, (_, i) => {
     return value - Math.floor(value);
   };
   const fromLeft = i < 78;
-  // Spawn along the entire left edge and entire bottom edge, with extra
-  // particles weighted toward the lower-left rather than confined there.
+  // Emit along the full left and bottom edges, with a natural lower-left bias.
   const left = fromLeft
     ? -1 + random(i + 1) * 5
     : Math.pow(random(i + 211), 1.65) * 102;
   const bottom = fromLeft
     ? Math.pow(random(i + 421), 1.45) * 102
     : -1 + random(i + 631) * 5;
-  const driftX = 110 + random(i + 841) * 280;
-  const driftY = 150 + random(i + 1051) * 360;
+  const driftX = 115 + random(i + 841) * 285;
+  const driftY = 155 + random(i + 1051) * 365;
+  // A single continuous multi-bezier flight path: gentle wind drift, never
+  // sharp waypoint corners or evenly spaced zigzags.
+  const points: Array<[number, number]> = [[0, 0]];
+  for (let segment = 1; segment <= 3; segment++) {
+    const t = segment / 3;
+    const x = driftX * t + (random(i * 17 + segment * 31) - 0.5) * 22;
+    const y = -driftY * t + (random(i * 23 + segment * 43) - 0.5) * 26;
+    points.push([x, y]);
+  }
+  const [p0, p1, p2, p3] = points;
+  const controls = (a: [number, number], b: [number, number], seed: number) => {
+    const dx = (b[0] - a[0]) / 3;
+    const dy = (b[1] - a[1]) / 3;
+    return [
+      [a[0] + dx + (random(seed) - 0.5) * 30, a[1] + dy + (random(seed + 1) - 0.5) * 34],
+      [a[0] + dx * 2 + (random(seed + 2) - 0.5) * 30, a[1] + dy * 2 + (random(seed + 3) - 0.5) * 34],
+    ];
+  };
+  const pathParts = [`M 0 0`];
+  [[p0!, p1!, i + 2901], [p1!, p2!, i + 3101], [p2!, p3!, i + 3301]].forEach(([a, b, seed]) => {
+    const [c1, c2] = controls(a as [number, number], b as [number, number], seed as number);
+    pathParts.push(`C ${c1[0].toFixed(1)} ${c1[1].toFixed(1)}, ${c2[0].toFixed(1)} ${c2[1].toFixed(1)}, ${(b as [number, number])[0].toFixed(1)} ${(b as [number, number])[1].toFixed(1)}`);
+  });
   return {
     left,
     bottom,
     size: 1.1 + random(i + 1261) * 2.7,
-    duration: 5.5 + random(i + 1471) * 7,
-    delay: random(i + 1681) * -12,
-    driftX,
-    driftY,
-    // Independent, gently curving waypoints keep each ember's path organic.
-    x1: driftX * 0.2 + (random(i + 1891) - 0.5) * 54,
-    x2: driftX * 0.48 + (random(i + 2101) - 0.5) * 88,
-    x3: driftX * 0.76 + (random(i + 2311) - 0.5) * 76,
-    y1: driftY * 0.22,
-    y2: driftY * 0.5,
-    y3: driftY * 0.77,
+    duration: 6.5 + random(i + 1471) * 8,
+    delay: random(i + 1681) * -14,
+    path: `path("${pathParts.join(" ")}")`,
     opacity: 0.32 + random(i + 2521) * 0.68,
   };
 });
@@ -89,14 +103,7 @@ function FireDust() {
             opacity: particle.opacity,
             animationDuration: `${particle.duration}s`,
             animationDelay: `${particle.delay}s`,
-            "--drift-x": `${particle.driftX}px`,
-            "--drift-y": `-${particle.driftY}px`,
-            "--x1": `${particle.x1}px`,
-            "--x2": `${particle.x2}px`,
-            "--x3": `${particle.x3}px`,
-            "--y1": `-${particle.y1}px`,
-            "--y2": `-${particle.y2}px`,
-            "--y3": `-${particle.y3}px`,
+            offsetPath: particle.path,
           } as CSSProperties}
         />
       ))}
