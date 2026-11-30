@@ -276,13 +276,6 @@ function SigilCalc({ onWarningChange }: { onWarningChange: (visible: boolean) =>
 }
 
 export function Index() {
-  const [uiScale, setUiScale] = useState(1);
-  useEffect(() => {
-    const updateScale = () => setUiScale(Math.max(0.65, Math.min(1.5, window.innerWidth / 390)));
-    updateScale();
-    window.addEventListener("resize", updateScale);
-    return () => window.removeEventListener("resize", updateScale);
-  }, []);
   const [rotation, setRotation] = useState(0);
   const [showWarning, setShowWarning] = useState(false);
   const n = WEAPONS.length;
@@ -290,8 +283,9 @@ export function Index() {
   const w = WEAPONS[sel];
   if (!w) return null;
   return (
-    <div className="fixed inset-0 flex justify-center overflow-hidden"><main className="relative flex w-[390px] max-w-none flex-col overflow-hidden px-4 py-4" style={{ height: `${100 / uiScale}dvh`, transform: `scale(${uiScale})`, transformOrigin: "top center" }}>
+    <main className="relative flex min-h-dvh w-full flex-col overflow-hidden px-[clamp(1rem,4vw,2rem)] py-4">
       <FireDust />
+      <div className="relative z-0 mx-auto flex w-full max-w-[680px] flex-col">
       <header className="flex flex-col items-center gap-3">
         <PhClock />
         <Countdown />
@@ -360,6 +354,7 @@ export function Index() {
           </a>
         </Button>
       </footer>
-    </main></div>
+      </div>
+    </main>
   );
 }
