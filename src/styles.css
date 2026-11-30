@@ -279,6 +279,9 @@ body,
 }
 
 .github-pulse {
+  position: relative;
+  isolation: isolate;
+  background-color: #000 !important;
   animation: github-orange-pulse 2.2s ease-in-out infinite;
 }
 
