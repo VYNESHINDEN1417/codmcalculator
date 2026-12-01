@@ -7,6 +7,12 @@ const SESSION_KEY = "codm_calculator_analytics_session";
 const OWNER_VISITOR_KEY = "codm_calculator_owner_visitor";
 const VISITOR_ID_KEY = "codm_analytics_visitor";
 
+// Trusted devices are matched by their full anonymous visitor UUID.
+// This entry whitelists the identified Windows PC and gives it a stable label.
+const VISITOR_WHITELIST: Record<string, string> = {
+  "daad03a0-33f2-428f-922b-279aa32cb81d": "WORK DEVICE",
+};
+
 type AuthSession = { access_token: string; refresh_token: string; expires_at?: number };
 type Visit = {
   visited_at: string;
@@ -448,8 +454,8 @@ function AnalyticsPage() {
               return (
                 <div key={`${row.visited_at}-${index}`} className="flex items-center justify-between gap-3 py-3 text-sm">
                   <div className="min-w-0">
-                    <p className={`truncate font-medium ${isOwner ? "text-amber-300" : "text-slate-300"}`}>{isOwner ? "OWNER · You" : `Visitor · ${row.visitor_id.slice(0, 8)}`}</p>
-                    <p className="mt-1 truncate text-[11px] text-slate-500">{row.page_path || "/"} · {row.traffic_source || "unknown"} · {row.device_type || "unknown"}</p>
+                    <p className={`truncate font-medium ${isOwner ? "text-amber-300" : VISITOR_WHITELIST[row.visitor_id] ? "text-[#FFB36B]" : "text-slate-300"}`}>{isOwner ? "OWNER · You" : VISITOR_WHITELIST[row.visitor_id] || `Visitor · ${row.visitor_id.slice(0, 8)}`}</p>
+                    <p className="mt-1 truncate text-[11px] text-slate-500">{VISITOR_WHITELIST[row.visitor_id] ? "WHITELISTED DEVICE · " : ""}{row.page_path || "/"} · {row.traffic_source || "unknown"} · {row.device_type || "unknown"}</p>
                   </div>
                   <time className={`shrink-0 text-[11px] ${isOwner ? "text-amber-300/80" : "text-slate-500"}`}>{new Date(row.visited_at).toLocaleString()}</time>
                 </div>
