@@ -277,8 +277,13 @@ function SigilCalc({ onWarningChange }: { onWarningChange: (visible: boolean) =>
 
 export function Index() {
   const [uiScale, setUiScale] = useState(1);
+  const [isDesktop, setIsDesktop] = useState(false);
   useEffect(() => {
-    const updateScale = () => setUiScale(Math.max(0.65, Math.min(1.5, window.innerWidth / 390)));
+    const updateScale = () => {
+      const desktop = window.innerWidth >= 900;
+      setIsDesktop(desktop);
+      setUiScale(desktop ? 1 : Math.max(0.65, Math.min(1.5, window.innerWidth / 390)));
+    };
     updateScale();
     window.addEventListener("resize", updateScale);
     return () => window.removeEventListener("resize", updateScale);
@@ -290,14 +295,14 @@ export function Index() {
   const w = WEAPONS[sel];
   if (!w) return null;
   return (
-    <div className="fixed inset-0 flex justify-center overflow-hidden"><main className="relative flex w-[390px] max-w-none flex-col overflow-hidden px-4 py-4" style={{ height: `${100 / uiScale}dvh`, transform: `scale(${uiScale})`, transformOrigin: "top center" }}>
+    <div className="fixed inset-0 flex justify-center overflow-hidden"><main className="desktop-adaptive-main relative flex w-[390px] max-w-none flex-col overflow-hidden px-4 py-4" style={{ width: isDesktop ? "100%" : "390px", height: isDesktop ? "100dvh" : `${100 / uiScale}dvh`, transform: isDesktop ? "none" : `scale(${uiScale})`, transformOrigin: "top center" }}>
       <FireDust />
-      <header className="flex flex-col items-center gap-3">
+      <header className="desktop-left-header flex flex-col items-center gap-3">
         <PhClock />
         <Countdown />
       </header>
 
-      <section className="mt-4 text-center">
+      <section className="desktop-left-weapons mt-4 text-center">
         <h1 className={`flex h-7 items-center justify-center whitespace-nowrap font-bold text-foreground sm:h-9 ${sel === 2 ? "text-[15px]" : "text-xl sm:text-3xl"}`} aria-live="polite">{w.name}</h1>
         <div className="weapon-carousel mt-2" aria-label="Featured weapons">
           {WEAPONS.map((weapon, i) => (
@@ -326,7 +331,7 @@ export function Index() {
         </div>
       </section>
 
-      <div className="mt-4">
+      <div className="desktop-right-content mt-4">
         <SigilCalc onWarningChange={setShowWarning} />
       </div>
 
@@ -351,7 +356,7 @@ export function Index() {
           </div>
         </div>
       </div>
-      <footer className="mt-6 flex flex-col items-center gap-2 pt-1 pb-1 text-center font-mono text-xs tracking-[0.2em] text-foreground">
+      <footer className="desktop-right-footer mt-6 flex flex-col items-center gap-2 pt-1 pb-1 text-center font-mono text-xs tracking-[0.2em] text-foreground">
         <span className="-translate-y-5">VYNESHINDEN/TIMOTHY LOMIBAO</span>
         <Button asChild variant="outline" className="github-pulse mt-1 h-9 translate-y-2 rounded-full border-primary bg-transparent px-4 font-mono text-[10px] tracking-normal text-foreground hover:bg-primary/10 hover:text-foreground">
           <a href="https://github.com/VYNESHINDEN1417/codmcalculator" target="_blank" rel="noopener noreferrer" onClick={() => trackCalculatorEvent("github_repository_click")}>
