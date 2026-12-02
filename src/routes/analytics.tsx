@@ -223,7 +223,35 @@ function AnalyticsPage() {
     const time = new Date(row.occurred_at).getTime();
     return time >= cutoff && time <= Date.now();
   }), [events, cutoff]);
-  const recentVisits = [...filteredVisits].sort((a, b) => new Date(b.visited_at).getTime() - new Date(a.visited_at).getTime()).slice(0, 15);
+  const visitorGroups = useMemo(() => {
+    const grouped = new Map<string, { visitorId: string; visits: Visit[]; events: AnalyticsEvent[]; lastSeen: number }>();
+    filteredVisits.forEach((visit) => {
+      const group = grouped.get(visit.visitor_id) ?? {
+        visitorId: visit.visitor_id, visits: [], events: [], lastSeen: 0,
+      };
+      group.visits.push(visit);
+      group.lastSeen = Math.max(group.lastSeen, new Date(visit.visited_at).getTime());
+      grouped.set(visit.visitor_id, group);
+    });
+    filteredEvents.forEach((event) => {
+      const group = grouped.get(event.visitor_id);
+      if (!group) return;
+      group.events.push(event);
+      group.lastSeen = Math.max(group.lastSeen, new Date(event.occurred_at).getTime());
+    });
+    return [...grouped.values()]
+      .sort((a, b) => b.lastSeen - a.lastSeen)
+      .slice(0, 15);
+  }, [filteredVisits, filteredEvents]);
+  const [expandedVisitors, setExpandedVisitors] = useState<Set<string>>(() => new Set());
+  const toggleVisitor = (visitorId: string) => {
+    setExpandedVisitors((current) => {
+      const next = new Set(current);
+      if (next.has(visitorId)) next.delete(visitorId);
+      else next.add(visitorId);
+      return next;
+    });
+  };
 
   const uniqueVisitors = new Set(filteredVisits.map((row) => row.visitor_id)).size;
   const sessions = new Set(filteredVisits.map((row) => row.session_id).filter(Boolean)).size;
@@ -447,32 +475,84 @@ function AnalyticsPage() {
         </section>
 
         <section className="mt-4 rounded-xl border border-white/10 bg-[#11151d] p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Recent visitors</h2><span className="text-[11px] text-slate-500"><span className="font-semibold text-amber-300">OWNER</span> = your browser</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-semibold">Recent visitors</h2>
+            <span className="text-[11px] text-slate-500">Select a visitor to inspect their activity</span>
+          </div>
           <div className="mt-4 divide-y divide-white/5">
-            {recentVisits.length ? recentVisits.map((row, index) => {
-              const isOwner = Boolean(ownerVisitorId && row.visitor_id === ownerVisitorId);
+            {visitorGroups.length ? visitorGroups.map((visitor) => {
+              const isOwner = Boolean(ownerVisitorId && visitor.visitorId === ownerVisitorId);
+              const isWhitelisted = Boolean(VISITOR_WHITELIST[visitor.visitorId]);
+              const expanded = expandedVisitors.has(visitor.visitorId);
+              const activity = [
+                ...visitor.visits.map((visit) => ({
+                  at: visit.visited_at,
+                  kind: "visit" as const,
+                  title: "Page visit",
+                  detail: `${visit.page_path || "/"} · ${visit.traffic_source || "unknown"} · ${visit.device_type || "unknown"}`,
+                  sessionId: visit.session_id,
+                })),
+                ...visitor.events.map((event) => ({
+                  at: event.occurred_at,
+                  kind: "event" as const,
+                  title: event.event_name.replaceAll("_", " "),
+                  detail: event.weapon || (event.event_data ? Object.entries(event.event_data).map(([key, value]) => `${key}: ${String(value)}`).join(" · ") : "Calculator interaction"),
+                  sessionId: event.session_id,
+                })),
+              ].sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
+              const lastVisit = visitor.visits.reduce((latest, visit) =>
+                new Date(visit.visited_at).getTime() > new Date(latest).getTime() ? visit.visited_at : latest,
+                visitor.visits[0]?.visited_at ?? new Date(visitor.lastSeen).toISOString(),
+              );
               return (
-                <div key={`${row.visited_at}-${index}`} className="flex items-center justify-between gap-3 py-3 text-sm">
-                  <div className="min-w-0">
-                    <p className={`truncate font-medium ${isOwner ? "text-amber-300" : VISITOR_WHITELIST[row.visitor_id] ? "text-[#FFB36B]" : "text-slate-300"}`}>{isOwner ? "OWNER · You" : VISITOR_WHITELIST[row.visitor_id] || `Visitor · ${row.visitor_id.slice(0, 8)}`}</p>
-                    <p className="mt-1 truncate text-[11px] text-slate-500">{VISITOR_WHITELIST[row.visitor_id] ? "WHITELISTED DEVICE · " : ""}{row.page_path || "/"} · {row.traffic_source || "unknown"} · {row.device_type || "unknown"}</p>
-                  </div>
-                  <time className={`shrink-0 text-[11px] ${isOwner ? "text-amber-300/80" : "text-slate-500"}`}>{new Date(row.visited_at).toLocaleString()}</time>
+                <div key={visitor.visitorId} className="py-1">
+                  <button
+                    type="button"
+                    onClick={() => toggleVisitor(visitor.visitorId)}
+                    aria-expanded={expanded}
+                    className="flex w-full items-center justify-between gap-3 rounded-lg py-3 text-left transition hover:bg-white/[0.035] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF7300]"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className={`truncate text-sm font-medium ${isOwner ? "text-amber-300" : isWhitelisted ? "text-[#FFB36B]" : "text-slate-300"}`}>
+                        {isOwner ? "OWNER · You" : VISITOR_WHITELIST[visitor.visitorId] || `Visitor · ${visitor.visitorId.slice(0, 8)}`}
+                      </p>
+                      <p className="mt-1 truncate text-[11px] text-slate-500">
+                        {isWhitelisted ? "WHITELISTED DEVICE · " : ""}{visitor.visits.length} {visitor.visits.length === 1 ? "visit" : "visits"} · {visitor.events.length} {visitor.events.length === 1 ? "interaction" : "interactions"} · Last seen {new Date(lastVisit).toLocaleString()}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className="text-[10px] text-slate-500">{expanded ? "HIDE" : "VIEW"}</span>
+                      <svg className={`h-4 w-4 text-[#FF7300] transition-transform ${expanded ? "rotate-180" : ""}`} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </div>
+                  </button>
+                  {expanded && (
+                    <div className="mb-3 ml-2 border-l border-[#FF7300]/30 pl-4">
+                      <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-slate-500">
+                        <span>DEVICE ID · {visitor.visitorId}</span>
+                        <span>{new Set(visitor.visits.map((visit) => visit.session_id).filter(Boolean)).size} sessions</span>
+                      </div>
+                      {activity.length ? (
+                        <div className="space-y-0">
+                          {activity.map((item, index) => (
+                            <div key={`${item.at}-${item.kind}-${index}`} className="relative border-t border-white/5 py-3 pl-4">
+                              <span className={`absolute -left-[3px] top-[17px] h-1.5 w-1.5 rounded-full ${item.kind === "visit" ? "bg-slate-500" : "bg-[#FF7300]"}`} />
+                              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                                <p className="text-xs font-medium capitalize text-slate-200">{item.title}</p>
+                                <time className="text-[10px] text-slate-500">{new Date(item.at).toLocaleString()}</time>
+                              </div>
+                              <p className="mt-1 break-words text-[11px] text-slate-500">{item.detail}</p>
+                              {item.sessionId && <p className="mt-1 break-all text-[9px] text-slate-600">SESSION · {item.sessionId}</p>}
+                            </div>
+                          ))}
+                        </div>
+                      ) : <p className="py-3 text-xs text-slate-500">No activity recorded for this visitor in the selected date range.</p>}
+                    </div>
+                  )}
                 </div>
               );
-            }) : <p className="py-4 text-sm text-slate-500">No visits recorded in this period yet.</p>}
-          </div>
-        </section>
-
-        <section className="mt-4 rounded-xl border border-white/10 bg-[#11151d] p-4 sm:p-5">
-          <h2 className="font-semibold">Recent activity</h2>
-          <div className="mt-4 divide-y divide-white/5">
-            {filteredEvents.slice(0, 10).length ? filteredEvents.slice(0, 10).map((row, index) => (
-              <div key={`${row.occurred_at}-${index}`} className="flex items-center justify-between gap-3 py-3 text-sm">
-                <div className="min-w-0"><p className="truncate capitalize text-slate-300">{row.event_name.replaceAll("_", " ")}</p><p className="mt-1 truncate text-[11px] text-slate-500">{row.weapon || "Calculator interaction"}</p></div>
-                <time className="shrink-0 text-[11px] text-slate-500">{new Date(row.occurred_at).toLocaleString()}</time>
-              </div>
-            )) : <p className="py-4 text-sm text-slate-500">No interactions recorded in this period yet.</p>}
+            }) : <p className="py-4 text-sm text-slate-500">No visitors recorded in this period yet.</p>}
           </div>
         </section>
         {payload?.truncated && <p className="mt-5 text-center text-xs text-amber-300/80">Showing the latest 5,000 visits and interactions. Older records are not included in the breakdowns.</p>}
