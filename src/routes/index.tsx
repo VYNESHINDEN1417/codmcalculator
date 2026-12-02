@@ -277,16 +277,21 @@ function SigilCalc({ onWarningChange }: { onWarningChange: (visible: boolean) =>
 
 export function Index() {
   const [uiScale, setUiScale] = useState(1);
-  const [isDesktop, setIsDesktop] = useState(false);
+  const [isLandscape, setIsLandscape] = useState(false);
   useEffect(() => {
-    const updateScale = () => {
-      const desktop = window.innerWidth >= 900;
-      setIsDesktop(desktop);
-      setUiScale(desktop ? 1 : Math.max(0.65, Math.min(1.5, window.innerWidth / 390)));
+    const orientation = window.matchMedia("(orientation: landscape)");
+    const updateLayout = () => {
+      const landscape = orientation.matches;
+      setIsLandscape(landscape);
+      setUiScale(landscape ? 1 : Math.max(0.65, Math.min(1.5, window.innerWidth / 390)));
     };
-    updateScale();
-    window.addEventListener("resize", updateScale);
-    return () => window.removeEventListener("resize", updateScale);
+    updateLayout();
+    orientation.addEventListener("change", updateLayout);
+    window.addEventListener("resize", updateLayout);
+    return () => {
+      orientation.removeEventListener("change", updateLayout);
+      window.removeEventListener("resize", updateLayout);
+    };
   }, []);
   const [rotation, setRotation] = useState(0);
   const [showWarning, setShowWarning] = useState(false);
@@ -295,7 +300,7 @@ export function Index() {
   const w = WEAPONS[sel];
   if (!w) return null;
   return (
-    <div className="fixed inset-0 flex justify-center overflow-hidden"><main className="desktop-adaptive-main relative flex w-[390px] max-w-none flex-col overflow-hidden px-4 py-4" style={{ width: isDesktop ? "100%" : "390px", height: isDesktop ? "100dvh" : `${100 / uiScale}dvh`, transform: isDesktop ? "none" : `scale(${uiScale})`, transformOrigin: "top center" }}>
+    <div className="fixed inset-0 flex justify-center overflow-hidden"><main className="desktop-adaptive-main relative flex w-[390px] max-w-none flex-col overflow-hidden px-4 py-4" style={{ width: isLandscape ? "100%" : "390px", height: isLandscape ? "100dvh" : `${100 / uiScale}dvh`, transform: isLandscape ? "none" : `scale(${uiScale})`, transformOrigin: "top center" }}>
       <FireDust />
       <header className="desktop-left-header flex flex-col items-center gap-3">
         <PhClock />
