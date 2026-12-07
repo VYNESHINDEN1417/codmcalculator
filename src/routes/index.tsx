@@ -1,20 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BoosterHelp } from "@/components/booster-help";
 import { useEffect, useState, type CSSProperties } from "react";
-import { Github } from "lucide-react";
+import { Github, ChartNoAxesCombined } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import chatgptLogo from "../../chatgpt.png";
 import githubLogo from "../../github.png";
 import lovableLogo from "../../lovable ai.webp";
 import vercelLogo from "../../vercel.jpg";
-import { Checkbox } from "@/components/ui/checkbox";
-import { SigilTasks } from "@/components/sigil-tasks";
-import { type TaskPlan, WEEK_MS } from "@/lib/sigil-tasks";
 import gun1 from "@/assets/gun1.png";
 import gun2 from "@/assets/gun2.png";
 import gun3 from "@/assets/gun3.png";
-import { countdownParts, formatManila, EVENT_DEADLINE_MS } from "@/lib/ph-time";
-import { acquisitionPhrase, BOOSTER_SIGILS, calcSigils, parseSigils, STATUS_LABEL, TARGET_SIGILS, WEEKLY_SIGILS } from "@/lib/sigils";
 import { trackCalculatorEvent } from "@/lib/analytics";
 
 export const Route = createFileRoute("/")({
@@ -163,118 +157,6 @@ function Countdown() {
   );
 }
 
-function SigilCalc({ onWarningChange }: { onWarningChange: (visible: boolean) => void }) {
-  const now = useNow();
-  const [raw, setRaw] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [res, setRes] = useState<ReturnType<typeof calcSigils> | null>(null);
-  const [booster, setBooster] = useState(false);
-  const [taskPlan, setTaskPlan] = useState<TaskPlan>();
-  const calculate = (withBooster = booster, withPlan = taskPlan, quiet = false) => {
-    const p = parseSigils(raw);
-    if ("error" in p) {
-      if (quiet) return;
-      setError(p.error);
-      setRes(null);
-      return;
-    }
-    if (!Number.isSafeInteger(p.value + (withBooster ? BOOSTER_SIGILS : 0))) {
-      setError("That number is too large.");
-      setRes(null);
-      onWarningChange(false);
-      return;
-    }
-    setError(null);
-    const result = calcSigils(p.value, Date.now(), undefined, withBooster, withPlan);
-    setRes(result);
-    trackCalculatorEvent("calculate");
-    onWarningChange(result.status === "NOT ON TRACK");
-  };
-  return (
-    <section className="mx-auto max-w-md text-center">
-      <h2 aria-live="polite" className="font-mono text-sm font-bold text-foreground">
-        EVENT STATUS: <span className="text-yellow-400">{res ? STATUS_LABEL[res.status] : "—"}</span>
-      </h2>
-      <p
-        aria-live="polite"
-        className="mt-1 font-mono text-xs font-bold text-foreground sm:text-sm"
-      >
-        SIGILS MO SA DEC 10: <span className="text-yellow-400">{res ? res.deadlineProjection : "—"}</span>
-      </p>
-      {res?.status === "ON TRACK" && (
-        <p className="mt-1 font-mono text-xs font-bold uppercase text-foreground sm:text-sm" aria-live="polite">
-          {(() => { const match = acquisitionPhrase(res.projectedAtMs).match(/^(500 sigils ka na sa )(.+?)( week of .+)$/); return match ? <>{match[1]}<span className="text-yellow-400">{match[2]}</span>{match[3]}</> : acquisitionPhrase(res.projectedAtMs); })()}
-        </p>
-      )}
-      <p className="mt-3 font-mono text-xs font-bold tracking-[0.08em] text-yellow-400" aria-live="polite">
-        <span className="inline-block" style={{ transform: "scale(2.4375)", transformOrigin: "center" }}>MINIMUM SIGIL: {Math.max(0, TARGET_SIGILS - Math.floor(Math.max(0, EVENT_DEADLINE_MS - (now ?? Date.now())) / WEEK_MS) * WEEKLY_SIGILS - (booster ? BOOSTER_SIGILS : 0))}</span>
-      </p>
-      <div className="mt-3 grid grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] items-center gap-2">
-        <div className="flex min-w-0 items-center gap-1">
-          <div className="flex h-8 min-w-0 flex-1 items-center justify-center rounded-md border border-primary bg-transparent px-1">
-            <div className="flex min-w-0 items-center justify-center gap-1 whitespace-nowrap font-mono text-[9px] font-bold leading-none text-foreground sm:text-xs">
-              <Checkbox
-                id="new-sigil-booster"
-                checked={booster}
-                onCheckedChange={(checked) => {
-                  const enabled = checked === true;
-                  setBooster(enabled);
-                  if (res) calculate(enabled);
-                }}
-                className="h-4 w-4 shrink-0"
-              />
-              <label htmlFor="new-sigil-booster" className="flex cursor-pointer items-center whitespace-nowrap leading-none">70 booster sigils</label>
-            </div>
-          </div>
-          <BoosterHelp newBooster />
-        </div>
-        <div aria-hidden="true" className="h-8 w-px bg-white/80" />
-        <div className="relative left-2 min-w-0">
-          <SigilTasks plan={taskPlan} onChange={(plan) => {
-            setTaskPlan(plan);
-            calculate(booster, plan, true);
-          }} />
-        </div>
-      </div>
-      <input
-        id="sigils"
-        inputMode="numeric"
-        maxLength={3}
-        placeholder="Type mo dito Sigils mo"
-        value={raw}
-        onChange={(e) => {
-          const digits = e.target.value.replace(/\\D/g, "").slice(0, 3);
-          const limited = digits !== "" && Number(digits) > 500 ? "500" : digits;
-          setRaw(limited);
-          setRes(null);
-          setError(null);
-          onWarningChange(false);
-        }}
-        onKeyDown={(e) => e.key === "Enter" && calculate()}
-        className="mt-1 w-full border-0 border-b border-border bg-transparent py-1 text-center font-mono text-3xl text-foreground outline-none placeholder:text-xl placeholder:text-foreground focus:border-primary"
-      />
-      <Button
-        onClick={() => calculate()}
-        className="calculate-btn mt-3 h-auto w-full rounded-full bg-primary py-2 font-mono font-bold tracking-[0.3em] text-primary-foreground hover:opacity-90"
-      >
-        CALCULATE
-      </Button>
-      {error && <p className="mt-4 font-mono text-sm text-destructive">{error}</p>}
-      {res && (
-        <div className="mt-3">
-          <p className={`font-mono font-bold ${res.status === "NOT ON TRACK" ? "whitespace-nowrap text-xs leading-tight tracking-tight sm:text-sm text-destructive" : "text-xl sm:text-2xl text-live"}`}>
-            {res.status === "MYTHIC UNLOCKED"
-              ? "MYTHIC UNLOCKED"
-              : res.status === "NOT ON TRACK"
-                ? `${res.deadlineProjection} lang ang aabutin ng sigil mo sa Deadline`
-                : `${res.weeksRequired} WEEK${res.weeksRequired === 1 ? "" : "S"} LEFT TO GRIND`}
-          </p>
-        </div>
-      )}
-    </section>
-  );
-}
-
 export function Index() {
   const [uiScale, setUiScale] = useState(1);
   const [isLandscape, setIsLandscape] = useState(false);
@@ -294,7 +176,6 @@ export function Index() {
     };
   }, []);
   const [rotation, setRotation] = useState(0);
-  const [showWarning, setShowWarning] = useState(false);
   const n = WEAPONS.length;
   const sel = ((rotation % n) + n) % n;
   const w = WEAPONS[sel];
@@ -336,9 +217,14 @@ export function Index() {
         </div>
       </section>
 
-      <div className="desktop-right-content mt-4">
-        <SigilCalc onWarningChange={setShowWarning} />
-      </div>
+      <section className="desktop-right-content mx-auto mt-8 max-w-md px-2 text-center">
+        <p className="font-mono text-lg font-bold leading-relaxed text-foreground sm:text-xl">
+          SALAMAT SA PAG BISITA AT PAG GAMIT, PRE.
+        </p>
+        <p className="mt-3 font-mono text-sm leading-relaxed text-primary sm:text-base">
+          NO NEED NA MAG CALCULATE, PA TAPOS NA ANG EVENT
+        </p>
+      </section>
 
       <div className="absolute bottom-3 left-3 z-10 w-[150px] text-left font-mono">
         <p className="mb-1 text-[8px] tracking-[0.16em] text-foreground/60">VIBE CODED WITH</p>
@@ -369,6 +255,15 @@ export function Index() {
             View Github Repository
           </a>
         </Button>
+        <Button asChild variant="outline" className="github-pulse mt-1 h-9 translate-y-2 rounded-full border-primary bg-transparent px-4 font-mono text-[10px] tracking-normal text-foreground hover:bg-primary/10 hover:text-foreground">
+          <a href="/public-analytics">
+            <ChartNoAxesCombined aria-hidden="true" />
+            View Full Website Analytics
+          </a>
+        </Button>
+        <p className="mt-3 max-w-[290px] translate-y-2 px-2 text-center font-mono text-[9px] leading-relaxed tracking-normal text-foreground/65">
+          Para sa mga curious at gusto i study tong app, heto ang kumpletong analytics ng website simula umpisa
+        </p>
       </footer>
     </main></div>
   );
