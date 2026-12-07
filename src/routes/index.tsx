@@ -9,6 +9,7 @@ import vercelLogo from "../../vercel.jpg";
 import gun1 from "@/assets/gun1.png";
 import gun2 from "@/assets/gun2.png";
 import gun3 from "@/assets/gun3.png";
+import { countdownParts, formatManila } from "@/lib/ph-time";
 import { trackCalculatorEvent } from "@/lib/analytics";
 
 export const Route = createFileRoute("/")({
