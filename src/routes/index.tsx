@@ -209,11 +209,6 @@ export function Index() {
               <img src={weapon.img} alt={weapon.name} className="h-full w-full object-contain" draggable={false} />
             </Button>
           ))}
-          {showWarning && (
-            <p role="alert" className="carousel-warning pointer-events-none absolute inset-0 z-30 flex items-center justify-center px-4 text-center text-3xl font-black leading-tight text-destructive sm:text-5xl">
-              Sorry par, di ka aabot
-            </p>
-          )}
         </div>
       </section>
 
