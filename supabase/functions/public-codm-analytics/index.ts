@@ -54,7 +54,7 @@ function makeBuckets(visits: Record<string, unknown>[], events: Record<string, u
     const key = periodKey(dayInManila(String(visit.visited_at)), period);
     const item = buckets.get(key) ?? { period: key, views: 0, visitors: new Set<string>(), interactions: 0 };
     item.views += 1;
-    if (visit.bot_type !== "chatgpt" && visit.bot_type !== "worker") item.visitors.add(String(visit.visitor_id));
+    if (visit.bot_type === "human") item.visitors.add(String(visit.visitor_id));
     buckets.set(key, item);
   }
   for (const event of events) {
@@ -85,7 +85,7 @@ Deno.serve(async (req: Request) => {
       readAll(client, "codm_calculator_events", "occurred_at,visitor_id,session_id,event_name,weapon", "occurred_at"),
     ]);
     const visits = [...legacyVisits, ...currentVisits].sort((a, b) => new Date(String(a.visited_at)).getTime() - new Date(String(b.visited_at)).getTime());
-    const humanVisits = visits.filter((row) => row.bot_type !== "chatgpt" && row.bot_type !== "worker");
+    const humanVisits = visits.filter((row) => row.bot_type === "human");
     const visitorSessions = new Map<string, Set<string>>();
     for (const visit of humanVisits) {
       const id = String(visit.visitor_id);
