@@ -80,7 +80,7 @@ Deno.serve(async (req: Request) => {
 
     // Include legacy records only before the newer tracker started to avoid migration overlap.
     const [legacyVisits, currentVisits, events] = await Promise.all([
-      readAll(client, "site_visits", "visited_at,visitor_id,session_id,traffic_source,bot_type,device_type", "visited_at", LEGACY_CUTOFF),
+      readAll(client, "site_visits", "visited_at,visitor_id,session_id,traffic_source,bot_type", "visited_at", LEGACY_CUTOFF),
       readAll(client, "codm_calculator_visits", "visited_at,visitor_id,session_id,traffic_source,bot_type,device_type,browser,operating_system,device_family", "visited_at"),
       readAll(client, "codm_calculator_events", "occurred_at,visitor_id,session_id,event_name,weapon", "occurred_at"),
     ]);
