@@ -248,15 +248,15 @@ export function Index() {
             View Full Website Analytics
           </a>
         </Button>
+        <p className="mt-2 max-w-[290px] px-2 text-center font-mono text-[9px] leading-relaxed tracking-normal text-foreground/65">
+          Para sa mga curious at gusto i study tong app, heto ang kumpletong analytics ng website simula umpisa
+        </p>
         <Button asChild variant="outline" className="github-pulse mt-1 h-9 translate-y-2 rounded-full border-primary bg-transparent px-4 font-mono text-[10px] tracking-normal text-foreground hover:bg-primary/10 hover:text-foreground">
           <a href="https://github.com/VYNESHINDEN1417/codmcalculator" target="_blank" rel="noopener noreferrer" onClick={() => trackCalculatorEvent("github_repository_click")}>
             <Github aria-hidden="true" />
             View Github Repository
           </a>
         </Button>
-        <p className="mt-3 max-w-[290px] translate-y-2 px-2 text-center font-mono text-[9px] leading-relaxed tracking-normal text-foreground/65">
-          Para sa mga curious at gusto i study tong app, heto ang kumpletong analytics ng website simula umpisa
-        </p>
       </footer>
     </main></div>
   );
