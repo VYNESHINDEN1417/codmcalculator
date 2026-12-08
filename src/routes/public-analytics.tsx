@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import { ArrowLeft, Download, RefreshCw } from "lucide-react";
 
 const SUPABASE_URL = "https://bmeddjzihcvraqmhkxen.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Y5Vkz3pQPuihk6qXt2w2bA_BOPEJJpm";
@@ -74,6 +74,102 @@ function Breakdown({ title, items }: { title: string; items: Breakdown[] }) {
   </section>;
 }
 
+
+function escapeHtml(value: unknown) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[char]!);
+}
+
+function buildAnalyticsPrintHtml(data: PublicAnalytics) {
+  const generated = new Date(data.generatedAt).toLocaleString("en-PH", { timeZone: "Asia/Manila" });
+  const first = data.firstVisitAt ? new Date(data.firstVisitAt).toLocaleString("en-PH", { timeZone: "Asia/Manila" }) : "No first visit";
+  const last = data.lastVisitAt ? new Date(data.lastVisitAt).toLocaleString("en-PH", { timeZone: "Asia/Manila" }) : "No latest visit";
+  const stat = (label: string, value: number | string, note: string) =>
+    '<div class="stat"><small>' + escapeHtml(label) + '</small><strong>' + escapeHtml(typeof value === "number" ? number(value) : value) + '</strong><span>' + escapeHtml(note) + '</span></div>';
+  const periodReport = (title: string, rows: Bucket[], period: "day" | "week" | "month") => {
+    const max = Math.max(1, ...rows.map((row) => row.views));
+    const bars = rows.map((row) =>
+      '<div class="bar-item"><div class="bar-track"><div class="bar" style="height:' +
+      Math.max(1, row.views / max * 100) + '%"></div></div><small>' +
+      escapeHtml(period === "day" ? row.period.slice(5) : period === "week" ? row.period.slice(5) : row.period) +
+      '</small></div>'
+    ).join("");
+    const tableRows = rows.map((row) =>
+      '<tr><td>' + escapeHtml(dateLabel(row.period, period)) + '</td><td>' + number(row.views) +
+      '</td><td>' + number(row.uniqueVisitors) + '</td><td>' + number(row.interactions) + '</td></tr>'
+    ).join("");
+    return '<section class="panel"><h2>' + title + '</h2><div class="chart">' +
+      (bars || '<p class="muted">No records available.</p>') + '</div><table><thead><tr><th>Period</th><th>Page views</th><th>Unique visitors</th><th>Interactions</th></tr></thead><tbody>' +
+      (tableRows || '<tr><td colspan="4">No records available.</td></tr>') + '</tbody></table></section>';
+  };
+  const breakdown = (title: string, items: Breakdown[]) =>
+    '<section class="panel"><h2>' + escapeHtml(title) + '</h2>' +
+    (items.length ? '<table><thead><tr><th>Category</th><th>Count</th><th>Share</th></tr></thead><tbody>' +
+      items.map((item) => '<tr><td>' + escapeHtml(item.name.replaceAll("_", " ")) + '</td><td>' +
+        number(item.count) + '</td><td>' +
+        Math.round(item.count / Math.max(1, items.reduce((sum, entry) => sum + entry.count, 0)) * 100) +
+        '%</td></tr>').join("") + '</tbody></table>' : '<p class="muted">No records available.</p>') + '</section>';
+  return '<!doctype html><html><head><meta charset="utf-8"><title>CODM Calculator Analytics</title><style>' +
+    '@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:11px Arial,sans-serif;color:#17202b;margin:0}' +
+    'header{border-bottom:3px solid #ff7300;padding-bottom:12px;margin-bottom:16px}h1{font-size:24px;margin:4px 0}h2{font-size:15px;margin:0 0 10px;color:#202a36}' +
+    '.eyebrow{font-size:9px;letter-spacing:2px;color:#d65f00;font-weight:bold}.muted,small, .meta{color:#66717d}' +
+    '.meta{font-size:9px;line-height:1.6}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}' +
+    '.stat{border:1px solid #d9dee5;border-radius:7px;padding:9px}.stat small,.stat span{display:block;font-size:9px}.stat strong{display:block;font-size:20px;margin:5px 0}' +
+    '.panel{border:1px solid #d9dee5;border-radius:7px;padding:12px;margin:12px 0;break-inside:avoid}.chart{display:flex;align-items:flex-end;gap:4px;height:110px;overflow:hidden;border-bottom:1px solid #cbd2da;padding:4px 0}' +
+    '.bar-item{height:100%;min-width:12px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.bar-track{height:85px;width:100%;display:flex;align-items:flex-end}.bar{width:100%;background:#ff7300;min-height:1px}.bar-item small{font-size:7px;white-space:nowrap}' +
+    'table{width:100%;border-collapse:collapse;font-size:9px}th,td{padding:6px 5px;border-bottom:1px solid #e6e9ed;text-align:left}th{color:#586474;background:#f5f6f8}td:nth-child(n+2),th:nth-child(n+2){text-align:right}' +
+    '.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.foot{border-top:1px solid #d9dee5;padding-top:8px;margin-top:18px;font-size:8px;color:#687380}' +
+    '@media print{.panel{break-inside:avoid}thead{display:table-header-group}tr{break-inside:avoid}}' +
+    '</style></head><body><header><div class="eyebrow">CODM CALCULATOR / OPEN ARCHIVE</div><h1>Website analytics report</h1>' +
+    '<div class="meta">Historical coverage: ' + escapeHtml(first) + ' to ' + escapeHtml(last) +
+    '<br>Generated: ' + escapeHtml(generated) + ' · All dates and times use Philippine Time (UTC+8)</div></header>' +
+    '<div class="stats">' +
+    stat("Page views", data.totalViews, "All recorded page loads") +
+    stat("Unique visitors", data.uniqueVisitors, "Anonymous human visitor counts") +
+    stat("Sessions", data.sessions, "Recorded human browsing sessions") +
+    stat("Interactions", data.totalEvents, "All tracked website actions") +
+    stat("Calculations", data.calculations, "Calculate button used") +
+    stat("Weapon selections", data.weaponSelections, "Carousel selections") +
+    stat("Music toggles", data.musicToggles, "Background music control") +
+    stat("Shares", data.shares, "Share actions recorded") +
+    stat("GitHub clicks", data.githubClicks, "Repository button clicks") +
+    stat("Returning visitors", data.returningVisitors, "2+ recorded sessions") +
+    stat("New visitors", data.newVisitors, "1 recorded session") +
+    stat("Returning rate", data.returningRate + "%", "Of identified human visitors") +
+    stat("Sessions per visitor", data.averageSessions.toFixed(1), "Average sessions") +
+    stat("Frequent visitors", data.frequentVisitors, "3+ recorded sessions") +
+    '</div>' +
+    periodReport("Daily visitor history", data.daily, "day") +
+    periodReport("Weekly visitor history", data.weekly, "week") +
+    periodReport("Monthly visitor history", data.monthly, "month") +
+    '<div class="grid">' +
+    breakdown("Traffic sources", data.trafficSources) +
+    breakdown("Most selected weapons", data.weapons) +
+    breakdown("Device type", data.devices) +
+    breakdown("Device family", data.deviceFamilies) +
+    breakdown("Operating system", data.operatingSystems) +
+    breakdown("Browser", data.browsers) +
+    '</div>' +
+    '<section class="panel"><h2>Tracked interactions</h2>' +
+    (data.eventsByName.length ? '<table><thead><tr><th>Interaction</th><th>Count</th></tr></thead><tbody>' +
+      data.eventsByName.map((item) => '<tr><td>' + escapeHtml(item.name.replaceAll("_", " ")) + '</td><td>' + number(item.count) + '</td></tr>').join("") +
+      '</tbody></table>' : '<p class="muted">No interaction records available.</p>') +
+    '</section><div class="foot">CODM CALCULATOR · PUBLIC AGGREGATE ANALYTICS · No raw IP addresses, visitor IDs, session IDs or individual activity trails are included.<br>Report snapshot refreshed ' +
+    escapeHtml(generated) + ' · Historical records remain represented as returned by the analytics archive.</div>' +
+    '<script>window.addEventListener("load",()=>{window.focus();window.print()});</script></body></html>';
+}
+
+function downloadAnalyticsPdf(data: PublicAnalytics) {
+  const reportWindow = window.open("", "_blank");
+  if (!reportWindow) {
+    throw new Error("Allow pop-ups for this site to save the analytics PDF.");
+  }
+  reportWindow.document.open();
+  reportWindow.document.write(buildAnalyticsPrintHtml(data));
+  reportWindow.document.close();
+}
+
 function PublicAnalyticsPage() {
   const [data, setData] = useState<PublicAnalytics | null>(null);
   const [period, setPeriod] = useState<"day" | "week" | "month">("day");
@@ -127,6 +223,20 @@ function PublicAnalyticsPage() {
       {error && <div role="alert" className="mt-5 rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm text-red-300">{error}</div>}
       {loading && !data ? <div className="py-20 text-center text-sm text-slate-400">Loading the complete analytics archive…</div> : null}
       {data && <>
+        <div className="mt-6 flex justify-end">
+          <button
+            onClick={() => {
+              try {
+                downloadAnalyticsPdf(data);
+              } catch (err) {
+                setError(err instanceof Error ? err.message : "Unable to create the PDF report.");
+              }
+            }}
+            className="inline-flex items-center gap-2 rounded-lg border border-[#FF7300] bg-[#FF7300]/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#FF7300]/20"
+          >
+            <Download className="h-4 w-4" /> Download PDF
+          </button>
+        </div>
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm text-slate-300">Historical coverage</p>
