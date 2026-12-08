@@ -214,11 +214,8 @@ export function Index() {
       </section>
 
       <section className="desktop-right-content mx-auto mt-8 max-w-md px-2 text-center">
-        <p className="font-mono text-lg font-bold leading-relaxed text-foreground sm:text-xl">
-          SALAMAT SA PAG BISITA AT PAG GAMIT, PRE.
-        </p>
-        <p className="mt-3 font-mono text-sm leading-relaxed text-primary sm:text-base">
-          NO NEED NA MAG CALCULATE, PA TAPOS NA ANG EVENT
+        <p className="font-mono text-base font-bold leading-relaxed text-white sm:text-lg">
+          SALAMAT SA PAG BISITA AT PAG GAMIT, PRE. NO NEED NA MAG CALCULATE, PA TAPOS NA ANG EVENT
         </p>
       </section>
 
@@ -245,16 +242,16 @@ export function Index() {
       </div>
       <footer className="desktop-right-footer mt-6 flex flex-col items-center gap-2 pt-1 pb-1 text-center font-mono text-xs tracking-[0.2em] text-foreground">
         <span className="-translate-y-5">VYNESHINDEN/TIMOTHY LOMIBAO</span>
+        <Button asChild variant="outline" className="mt-1 h-11 translate-y-2 rounded-md border-primary bg-primary/10 px-5 font-mono text-[11px] font-semibold tracking-normal text-foreground shadow-[0_0_14px_hsl(var(--primary)/0.16)] hover:bg-primary/20 hover:text-foreground">
+          <a href="/public-analytics">
+            <ChartNoAxesCombined aria-hidden="true" />
+            View Full Website Analytics
+          </a>
+        </Button>
         <Button asChild variant="outline" className="github-pulse mt-1 h-9 translate-y-2 rounded-full border-primary bg-transparent px-4 font-mono text-[10px] tracking-normal text-foreground hover:bg-primary/10 hover:text-foreground">
           <a href="https://github.com/VYNESHINDEN1417/codmcalculator" target="_blank" rel="noopener noreferrer" onClick={() => trackCalculatorEvent("github_repository_click")}>
             <Github aria-hidden="true" />
             View Github Repository
-          </a>
-        </Button>
-        <Button asChild variant="outline" className="github-pulse mt-1 h-9 translate-y-2 rounded-full border-primary bg-transparent px-4 font-mono text-[10px] tracking-normal text-foreground hover:bg-primary/10 hover:text-foreground">
-          <a href="/public-analytics">
-            <ChartNoAxesCombined aria-hidden="true" />
-            View Full Website Analytics
           </a>
         </Button>
         <p className="mt-3 max-w-[290px] translate-y-2 px-2 text-center font-mono text-[9px] leading-relaxed tracking-normal text-foreground/65">
