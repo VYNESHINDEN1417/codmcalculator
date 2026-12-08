@@ -242,7 +242,7 @@ export function Index() {
       </div>
       <footer className="desktop-right-footer mt-6 flex flex-col items-center gap-2 pt-1 pb-1 text-center font-mono text-xs tracking-[0.2em] text-foreground">
         <span className="-translate-y-5">VYNESHINDEN/TIMOTHY LOMIBAO</span>
-        <Button asChild variant="outline" className="mt-1 h-11 translate-y-2 rounded-md border-primary bg-primary/10 px-5 font-mono text-[11px] font-semibold tracking-normal text-foreground shadow-[0_0_14px_hsl(var(--primary)/0.16)] hover:bg-primary/20 hover:text-foreground">
+        <Button asChild variant="outline" className="relative -translate-y-2 mt-1 h-12 scale-110 rounded-md border-primary bg-primary/10 px-6 font-mono text-xs font-bold tracking-normal text-foreground shadow-[0_0_14px_hsl(var(--primary)/0.16)] hover:bg-primary/20 hover:text-foreground">
           <a href="/public-analytics">
             <ChartNoAxesCombined aria-hidden="true" />
             View Full Website Analytics
