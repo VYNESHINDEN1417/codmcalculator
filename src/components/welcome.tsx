@@ -9,7 +9,7 @@ const UID = "6957634743378640897";
 export const WELCOME_WAIT_SECONDS = 2;
 
 export function Welcome() {
-  const isAnalyticsPage = typeof window !== "undefined" && window.location.pathname === "/analytics";
+  const isAnalyticsPage = typeof window !== "undefined" && window.location.pathname === "/public-analytics";
   const [open, setOpen] = useState(true);
   const [remaining, setRemaining] = useState(WELCOME_WAIT_SECONDS);
   const [copied, setCopied] = useState(false);
