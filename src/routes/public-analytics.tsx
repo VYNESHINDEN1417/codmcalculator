@@ -88,19 +88,31 @@ function buildAnalyticsPrintHtml(data: PublicAnalytics) {
   const stat = (label: string, value: number | string, note: string) =>
     '<div class="stat"><small>' + escapeHtml(label) + '</small><strong>' + escapeHtml(typeof value === "number" ? number(value) : value) + '</strong><span>' + escapeHtml(note) + '</span></div>';
   const periodReport = (title: string, rows: Bucket[], period: "day" | "week" | "month") => {
-    const max = Math.max(1, ...rows.map((row) => row.views));
-    const bars = rows.map((row) =>
-      '<div class="bar-item"><div class="bar-track"><div class="bar" style="height:' +
-      Math.max(1, row.views / max * 100) + '%"></div></div><small>' +
-      escapeHtml(period === "day" ? row.period.slice(5) : period === "week" ? row.period.slice(5) : row.period) +
-      '</small></div>'
-    ).join("");
+    const width = 760, height = 250, left = 48, right = 18, top = 18, bottom = 42;
+    const plotW = width - left - right, plotH = height - top - bottom;
+    const max = Math.max(1, ...rows.flatMap((r) => [r.views, r.uniqueVisitors, r.interactions]));
+    const x = (i: number) => left + (rows.length <= 1 ? plotW / 2 : i / (rows.length - 1) * plotW);
+    const y = (v: number) => top + plotH - (v / max) * plotH;
+    const line = (key: "views" | "uniqueVisitors" | "interactions", color: string) =>
+      rows.length ? '<polyline fill="none" stroke="' + color + '" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" points="' +
+      rows.map((r, i) => x(i).toFixed(1) + ',' + y(r[key]).toFixed(1)).join(' ') + '"/>' +
+      rows.map((r, i) => '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(r[key]).toFixed(1) + '" r="3.5" fill="' + color + '"/>').join('') : '';
+    const grid = [0, .25, .5, .75, 1].map((fraction) => {
+      const yy = top + plotH - fraction * plotH;
+      return '<line x1="' + left + '" y1="' + yy + '" x2="' + (width - right) + '" y2="' + yy + '" stroke="#e5e9ef" stroke-width="1"/><text x="' + (left - 9) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="11" fill="#657181">' + Math.round(max * fraction).toLocaleString("en-PH") + '</text>';
+    }).join('');
+    const labels = rows.length ? [0, Math.floor((rows.length - 1) / 4), Math.floor((rows.length - 1) / 2), Math.floor((rows.length - 1) * 3 / 4), rows.length - 1]
+      .filter((v, i, a) => a.indexOf(v) === i).map((i) => '<text x="' + x(i).toFixed(1) + '" y="' + (height - 12) + '" text-anchor="middle" font-size="11" fill="#657181">' + escapeHtml(period === "month" ? rows[i]!.period : rows[i]!.period.slice(5)) + '</text>').join('') : '';
+    const chart = '<svg class="trend-chart" viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="' + escapeHtml(title) + ' trend graph">' +
+      grid + line("views", "#f97316") + line("uniqueVisitors", "#2563eb") + line("interactions", "#0f9f6e") + labels + '</svg>' +
+      '<div class="legend"><span><i style="background:#f97316"></i>Page views</span><span><i style="background:#2563eb"></i>Unique visitors</span><span><i style="background:#0f9f6e"></i>Interactions</span></div>';
     const tableRows = rows.map((row) =>
       '<tr><td>' + escapeHtml(dateLabel(row.period, period)) + '</td><td>' + number(row.views) +
       '</td><td>' + number(row.uniqueVisitors) + '</td><td>' + number(row.interactions) + '</td></tr>'
     ).join("");
-    return '<section class="panel"><h2>' + title + '</h2><div class="chart">' +
-      (bars || '<p class="muted">No records available.</p>') + '</div><table><thead><tr><th>Period</th><th>Page views</th><th>Unique visitors</th><th>Interactions</th></tr></thead><tbody>' +
+    return '<section class="panel"><h2>' + title + '</h2>' +
+      (rows.length ? chart : '<p class="muted">No records available.</p>') +
+      '<table><thead><tr><th>Period</th><th>Page views</th><th>Unique visitors</th><th>Interactions</th></tr></thead><tbody>' +
       (tableRows || '<tr><td colspan="4">No records available.</td></tr>') + '</tbody></table></section>';
   };
   const breakdown = (title: string, items: Breakdown[]) =>
@@ -111,14 +123,14 @@ function buildAnalyticsPrintHtml(data: PublicAnalytics) {
         Math.round(item.count / Math.max(1, items.reduce((sum, entry) => sum + entry.count, 0)) * 100) +
         '%</td></tr>').join("") + '</tbody></table>' : '<p class="muted">No records available.</p>') + '</section>';
   return '<!doctype html><html><head><meta charset="utf-8"><title>CODM Calculator Analytics</title><style>' +
-    '@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:11px Arial,sans-serif;color:#17202b;margin:0}' +
-    'header{border-bottom:3px solid #ff7300;padding-bottom:12px;margin-bottom:16px}h1{font-size:24px;margin:4px 0}h2{font-size:15px;margin:0 0 10px;color:#202a36}' +
+    '@page{size:A4;margin:13mm}*{box-sizing:border-box}body{font:13px Arial,sans-serif;color:#17202b;margin:0;line-height:1.45}' +
+    'header{border-bottom:3px solid #ff7300;padding-bottom:16px;margin-bottom:20px}h1{font-size:29px;margin:5px 0}h2{font-size:18px;margin:0 0 13px;color:#202a36}' +
     '.eyebrow{font-size:9px;letter-spacing:2px;color:#d65f00;font-weight:bold}.muted,small, .meta{color:#66717d}' +
-    '.meta{font-size:9px;line-height:1.6}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}' +
-    '.stat{border:1px solid #d9dee5;border-radius:7px;padding:9px}.stat small,.stat span{display:block;font-size:9px}.stat strong{display:block;font-size:20px;margin:5px 0}' +
-    '.panel{border:1px solid #d9dee5;border-radius:7px;padding:12px;margin:12px 0;break-inside:avoid}.chart{display:flex;align-items:flex-end;gap:4px;height:110px;overflow:hidden;border-bottom:1px solid #cbd2da;padding:4px 0}' +
+    '.meta{font-size:11px;line-height:1.7}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}' +
+    '.stat{border:1px solid #d9dee5;border-radius:8px;padding:12px}.stat small,.stat span{display:block;font-size:10.5px}.stat strong{display:block;font-size:25px;margin:7px 0}' +
+    '.panel{border:1px solid #d9dee5;border-radius:8px;padding:16px;margin:16px 0;break-inside:avoid}.trend-chart{display:block;width:100%;height:auto;max-height:260px;margin:5px 0 0}.legend{display:flex;flex-wrap:wrap;gap:18px;margin:4px 0 14px;font-size:11px;color:#475569}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%}' +
     '.bar-item{height:100%;min-width:12px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.bar-track{height:85px;width:100%;display:flex;align-items:flex-end}.bar{width:100%;background:#ff7300;min-height:1px}.bar-item small{font-size:7px;white-space:nowrap}' +
-    'table{width:100%;border-collapse:collapse;font-size:9px}th,td{padding:6px 5px;border-bottom:1px solid #e6e9ed;text-align:left}th{color:#586474;background:#f5f6f8}td:nth-child(n+2),th:nth-child(n+2){text-align:right}' +
+    'table{width:100%;border-collapse:collapse;font-size:11px}th,td{padding:8px 7px;border-bottom:1px solid #e6e9ed;text-align:left}th{color:#586474;background:#f5f6f8}td:nth-child(n+2),th:nth-child(n+2){text-align:right}' +
     '.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.foot{border-top:1px solid #d9dee5;padding-top:8px;margin-top:18px;font-size:8px;color:#687380}' +
     '@media print{.panel{break-inside:avoid}thead{display:table-header-group}tr{break-inside:avoid}}' +
     '</style></head><body><header><div class="eyebrow">CODM CALCULATOR / OPEN ARCHIVE</div><h1>Website analytics report</h1>' +
