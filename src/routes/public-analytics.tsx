@@ -135,7 +135,8 @@ function buildAnalyticsPrintHtml(data: PublicAnalytics) {
     '@media print{.panel{break-inside:avoid}thead{display:table-header-group}tr{break-inside:avoid}}' +
     '</style></head><body><header><div class="eyebrow">CODM CALCULATOR / OPEN ARCHIVE</div><h1>Website analytics report</h1>' +
     '<div class="meta">Historical coverage: ' + escapeHtml(first) + ' to ' + escapeHtml(last) +
-    '<br>Generated: ' + escapeHtml(generated) + ' · All dates and times use Philippine Time (UTC+8)</div></header>' +
+    '<br>Generated: ' + escapeHtml(generated) + ' · All dates and times use Philippine Time (UTC+8)' +
+    '<br>Prepared by <strong style="color:#263445">Timothy Joseph P. Lomibao</strong></div></header>' +
     '<div class="stats">' +
     stat("Page views", data.totalViews, "All recorded page loads") +
     stat("Unique visitors", data.uniqueVisitors, "Anonymous human visitor counts") +
